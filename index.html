@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#17122b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Pet Puzzle</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Tüylü kenar efekti (butonlar ve başlıklar için) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="fur" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.25" numOctaves="3" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G" result="fuzzy"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="9" result="strands"/>
+      <feColorMatrix in="strands" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -0.75" result="streaks"/>
+      <feComposite in="streaks" in2="fuzzy" operator="in" result="streaksIn"/>
+      <feMerge><feMergeNode in="fuzzy"/><feMergeNode in="streaksIn"/></feMerge>
+    </filter>
+  </svg>
+
+  <!-- Ana menü -->
+  <div id="home" class="screen active">
+    <div class="home-inner">
+      <div class="title-banner fur">
+        <span class="paw">🐾</span>
+        <h1>Pet Puzzle</h1>
+        <p>Patili yapbozlar</p>
+      </div>
+      <div class="home-buttons">
+        <button id="btnPlay" class="fur-btn fur ginger big">▶ Oyna</button>
+        <button id="btnCats" class="fur-btn fur cream big">🐱 Cats</button>
+        <button id="btnSettings" class="fur-btn fur tux big">⚙ Ayarlar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bölümler -->
+  <div id="menu" class="screen">
+    <header class="screen-head">
+      <button class="icon-btn fur tux back-home" aria-label="Ana menü">‹</button>
+      <h2 class="head-banner fur">Bölümler</h2>
+      <span class="head-spacer"></span>
+    </header>
+    <div id="levelGrid" class="level-grid"></div>
+  </div>
+
+  <!-- Cats: kedi listesi -->
+  <div id="cats" class="screen">
+    <header class="screen-head">
+      <button class="icon-btn fur tux back-home" aria-label="Ana menü">‹</button>
+      <h2 class="head-banner fur">Cats</h2>
+      <span class="head-spacer"></span>
+    </header>
+    <div id="catGrid" class="cat-grid"></div>
+  </div>
+
+  <!-- Bir kedinin albümü -->
+  <div id="album" class="screen">
+    <header class="screen-head">
+      <button id="btnAlbumBack" class="icon-btn fur tux" aria-label="Kedilere dön">‹</button>
+      <h2 id="albumTitle" class="head-banner fur"></h2>
+      <span class="head-spacer"></span>
+    </header>
+    <p id="albumInfo" class="album-info"></p>
+    <div id="albumGrid" class="album-grid"></div>
+  </div>
+
+  <!-- Tam ekran fotoğraf görüntüleyici -->
+  <div id="viewer" class="viewer hidden">
+    <div id="viewerStage" class="viewer-stage"><img id="viewerImg" alt="" draggable="false"></div>
+    <button id="viewerClose" class="icon-btn fur tux viewer-close" aria-label="Kapat">✕</button>
+    <button id="viewerPrev" class="icon-btn fur tux viewer-nav prev" aria-label="Önceki">‹</button>
+    <button id="viewerNext" class="icon-btn fur tux viewer-nav next" aria-label="Sonraki">›</button>
+    <div id="viewerCount" class="viewer-count"></div>
+  </div>
+
+  <!-- Ayarlar -->
+  <div id="settings" class="screen">
+    <header class="screen-head">
+      <button class="icon-btn fur tux back-home" aria-label="Ana menü">‹</button>
+      <h2 class="head-banner fur">Ayarlar</h2>
+      <span class="head-spacer"></span>
+    </header>
+    <div class="settings-list">
+      <section class="set-card">
+        <label class="set-row">
+          <span>📳 Titreşim</span>
+          <input type="checkbox" id="optVibrate" class="switch">
+        </label>
+      </section>
+
+      <section class="set-card">
+        <h3>🎁 Promo kodu</h3>
+        <div class="promo-row">
+          <input id="promoInput" type="text" placeholder="Kodu yaz" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="btnPromo" class="fur-btn fur ginger">Kullan</button>
+        </div>
+        <p id="promoMsg" class="promo-msg"></p>
+      </section>
+
+      <section class="set-card">
+        <h3>🗑 İlerleme</h3>
+        <button id="btnReset" class="fur-btn fur tux">İlerlemeyi sıfırla</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Oyun -->
+  <div id="game" class="screen">
+    <div id="viewport">
+      <div id="world">
+        <div id="board"><img id="ghost" alt="" draggable="false"></div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <button id="btnBack" class="icon-btn fur tux" aria-label="Bölümlere dön">‹</button>
+      <div class="info">
+        <span id="lvlLabel"></span>
+        <span id="progress"></span>
+      </div>
+      <span id="timer">0:00</span>
+    </div>
+
+    <div class="bottombar">
+      <button id="btnFit" class="tool fur tux">⤢<span>Sığdır</span></button>
+      <button id="btnGhost" class="tool fur tux">💡<span>İpucu</span></button>
+      <button id="btnPreview" class="tool fur tux">🖼️<span>Resim</span></button>
+    </div>
+
+    <div id="loading" class="overlay hidden"><div class="spinner"></div></div>
+
+    <div id="previewPop" class="overlay hidden">
+      <img id="previewImg" alt="Tamamlanmış resim">
+      <div id="previewStrip" class="bonus-strip"></div>
+      <p id="previewHint" class="hint">Kapatmak için dokun</p>
+    </div>
+
+    <div id="winPop" class="overlay hidden">
+      <div class="win-card">
+        <div class="stars">⭐⭐⭐</div>
+        <h2>Tebrikler!</h2>
+        <p id="winTime"></p>
+        <p id="winMore" class="hidden">Yeni bölümler yakında! 🐾</p>
+        <div id="winBonusBox" class="hidden">
+          <p class="bonus-title">📷 Bonus kareler açıldı!</p>
+          <div id="winBonus" class="bonus-strip"></div>
+        </div>
+        <div class="win-buttons">
+          <button id="btnNext" class="fur-btn fur ginger">Sonraki bölüm ›</button>
+          <button id="btnReplay" class="fur-btn fur tux">Tekrar oyna</button>
+          <button id="btnMenu" class="fur-btn fur tux">Bölümler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/cats.js"></script>
+  <script src="js/jigsaw.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/albums.js"></script>
+</body>
+</html>
